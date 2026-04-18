@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMind — Your Intelligent Travel Companion</title>
+  <meta name="description" content="AI-powered travel planning: personalised itineraries, budget tracking, and live replanning for Austin, Texas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="landing-page">
+
+  <header class="landing-header">
+    <nav class="landing-nav container">
+      <div class="logo">
+        <span class="logo-icon">✈</span>
+        TripMind
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ── Hero ──────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="container">
+
+        <div class="hero-content">
+          <div class="hero-badge">AI-Powered Travel Planning</div>
+          <h1 class="hero-title">Plan Your Perfect<br><span class="coral-text">Austin Trip</span></h1>
+          <p class="hero-tagline">Your intelligent travel companion</p>
+          <p class="hero-description">
+            TripMind uses Claude AI to craft a personalised Austin itinerary,
+            track your budget, and replan on the fly — all shaped to your unique travel style.
+          </p>
+
+          <!-- API Key card -->
+          <div class="api-key-card">
+            <label class="api-key-label" for="api-key-input">
+              <span>Anthropic API Key</span>
+              <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" class="get-key-link">Get a key →</a>
+            </label>
+            <div class="api-key-input-wrapper">
+              <input
+                type="password"
+                id="api-key-input"
+                class="api-key-input"
+                placeholder="sk-ant-api03-..."
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button class="toggle-visibility" id="toggle-key" aria-label="Toggle key visibility" type="button">
+                <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="eye-closed" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+            <p class="api-key-note">🔒 Your key is stored locally in your browser — never sent to any server.</p>
+            <div id="key-error" class="error-msg hidden"></div>
+            <button class="btn btn-primary btn-large" id="start-btn" type="button">
+              Plan My Trip
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating decorative cards -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="floating-card card-1">
+            <span>📍</span>
+            <div>
+              <div class="fc-title">Austin, Texas</div>
+              <div class="fc-sub">Live Music Capital</div>
+            </div>
+          </div>
+          <div class="floating-card card-2">
+            <span>💰</span>
+            <div>
+              <div class="fc-title">Budget Tracking</div>
+              <div class="fc-sub">Real-time spend overview</div>
+            </div>
+          </div>
+          <div class="floating-card card-3">
+            <span>💬</span>
+            <div>
+              <div class="fc-title">Chat to Replan</div>
+              <div class="fc-sub">Updated in seconds</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Features ──────────────────────────────────────────── -->
+    <section class="features">
+      <div class="container">
+        <h2 class="section-title">Everything you need for smarter travel</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🗺️</div>
+            <h3>Smart Itineraries</h3>
+            <p>AI-crafted day-by-day plans tailored to your travel style, interests, and pace — ready in seconds.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3>Budget Tracking</h3>
+            <p>Log every expense by category with visual breakdowns and instant remaining balance.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>Live Replanning</h3>
+            <p>Chat with your AI guide to swap activities, adjust the pace, or pivot your plans on the fly.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎭</div>
+            <h3>Guide Personas</h3>
+            <p>Choose your travel persona — adventurer, foodie, culture maven, or luxury traveller.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container">
+      <p>Powered by <a href="https://anthropic.com" target="_blank" rel="noopener">Anthropic Claude</a> · Your API key stays on your device · No account required</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Pre-fill saved key
+      const saved = localStorage.getItem('tripmind_api_key');
+      if (saved) document.getElementById('api-key-input').value = saved;
+
+      // If a trip is already in progress, show a Resume button
+      if (saved && localStorage.getItem('tripmind_profile')) {
+        var resumeEl = document.createElement('div');
+        resumeEl.style.cssText = 'margin-top:.85rem;padding:.75rem 1rem;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:.75rem;';
+        resumeEl.innerHTML =
+          '<span style="font-size:.85rem;color:#94a3b8;">You have a trip in progress</span>' +
+          '<a href="app.html" style="font-size:.85rem;font-weight:700;color:#22c55e;text-decoration:none;white-space:nowrap;">Resume →</a>';
+        document.getElementById('api-key-input').closest('.api-key-card').appendChild(resumeEl);
+      }
+
+      // Toggle visibility
+      document.getElementById('toggle-key').addEventListener('click', function () {
+        var inp = document.getElementById('api-key-input');
+        var open   = document.getElementById('eye-open');
+        var closed = document.getElementById('eye-closed');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          open.classList.add('hidden');
+          closed.classList.remove('hidden');
+        } else {
+          inp.type = 'password';
+          open.classList.remove('hidden');
+          closed.classList.add('hidden');
+        }
+      });
+
+      // Start
+      function doStart() {
+        var key   = document.getElementById('api-key-input').value.trim();
+        var errEl = document.getElementById('key-error');
+
+        if (!key) {
+          errEl.textContent = 'Please enter your Anthropic API key.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!key.startsWith('sk-ant-')) {
+          errEl.textContent = 'That doesn\'t look right — Anthropic keys start with "sk-ant-".';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        localStorage.setItem('tripmind_api_key', key);
+        window.location.href = 'app.html';
+      }
+
+      document.getElementById('start-btn').addEventListener('click', doStart);
+      document.getElementById('api-key-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') doStart();
+      });
+    })();
+  </script>
+
+</body>
+</html>

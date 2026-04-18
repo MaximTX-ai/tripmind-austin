@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMind — Austin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body class="app-page">
+
+  <!-- ── Global spinner overlay (shown by api.js during every Claude call) ── -->
+  <div id="global-spinner" class="global-spinner hidden" aria-live="polite" aria-label="Loading">
+    <div class="gs-box">
+      <div class="gs-spinner"></div>
+      <p class="gs-text">Thinking…</p>
+    </div>
+  </div>
+
+  <!-- ── API error banner ─────────────────────────────────────────────────── -->
+  <div id="api-error-banner" class="api-error-banner hidden" role="alert">
+    <span class="api-error-icon">⚠</span>
+    <span class="api-error-msg">API error — check your key in Settings</span>
+    <a href="index.html" class="api-error-link">Update key →</a>
+    <button class="api-error-close" onclick="document.getElementById('api-error-banner').classList.add('hidden')" aria-label="Dismiss">✕</button>
+  </div>
+
+  <!-- ── Onboarding overlay (shown when no profile) ──────────────────────── -->
+  <div id="onboarding-section" class="onboarding-section hidden"></div>
+
+  <!-- ── Three-panel app layout ──────────────────────────────────────────── -->
+  <div id="app-section" class="app-layout hidden">
+
+    <!-- TOP BAR -->
+    <header class="app-topbar">
+      <div class="topbar-logo">
+        <span>✈</span> TripMind
+      </div>
+      <div class="topbar-guide" id="topbar-guide">
+        <!-- filled by JS: emoji · name · vibe -->
+      </div>
+      <a href="index.html" class="topbar-home" title="Back to home">⌂</a>
+    </header>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="app-sidebar">
+
+      <!-- Trip summary -->
+      <div class="sidebar-trip" id="sidebar-trip">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Navigation tabs -->
+      <nav class="sidebar-nav" role="tablist" aria-label="App sections">
+        <button class="snav-btn active" data-tab="itinerary" role="tab" aria-selected="true">
+          <span class="snav-icon">🗺</span>
+          <span class="snav-label">Itinerary</span>
+        </button>
+        <button class="snav-btn" data-tab="map" role="tab" aria-selected="false">
+          <span class="snav-icon">📍</span>
+          <span class="snav-label">Map</span>
+        </button>
+        <button class="snav-btn" data-tab="chat" role="tab" aria-selected="false">
+          <span class="snav-icon">💬</span>
+          <span class="snav-label">Chat</span>
+        </button>
+      </nav>
+
+      <!-- Guide persona card (bottom of sidebar) -->
+      <div class="sidebar-guide" id="sidebar-guide">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- Start Over -->
+      <button class="start-over-btn" onclick="startOver()" title="Clear all data and start fresh">
+        ↺ Start Over
+      </button>
+
+    </aside>
+
+    <!-- MAIN CONTENT PANEL -->
+    <main class="app-main-panel">
+      <div id="tab-itinerary" class="tab-panel"        role="tabpanel" aria-label="Itinerary"></div>
+      <div id="tab-map"       class="tab-panel hidden" role="tabpanel" aria-label="Map"></div>
+      <div id="tab-chat"      class="tab-panel hidden" role="tabpanel" aria-label="Chat"></div>
+    </main>
+
+  </div>
+
+  <!-- ── Scripts ─────────────────────────────────────────────────────────── -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="api.js"></script>
+  <script src="persona.js"></script>
+  <script src="onboarding.js"></script>
+  <script src="itinerary.js"></script>
+  <script src="map.js"></script>
+  <script src="chat.js"></script>
+
+  <script>
+    // ── Bootstrap ───────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+      // Guard 1: no API key → back to landing
+      if (!localStorage.getItem('tripmind_api_key')) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      var profileRaw = localStorage.getItem('tripmind_profile');
+      var profile    = profileRaw ? JSON.parse(profileRaw) : null;
+
+      // Guard 2: no profile → show onboarding wizard (in-page, no redirect)
+      if (!profile) {
+        document.getElementById('onboarding-section').classList.remove('hidden');
+        initOnboarding();
+        return;
+      }
+
+      // Guard 3: profile exists but no selected activities → go through swipe flow
+      if (!localStorage.getItem('tripmind_selected_activities')) {
+        window.location.href = 'swipe.html';
+        return;
+      }
+
+      // Guard 4: no persona chosen yet → persona picker
+      if (!localStorage.getItem('tripmind_persona')) {
+        window.location.href = 'persona.html';
+        return;
+      }
+
+      showApp(profile);
+    });
+
+    // Called by onboarding.js after profile is saved
+    function initApp(profile) { showApp(profile); }
+
+    // ── Main app init ────────────────────────────────────────────────────────
+    function showApp(profile) {
+      // Merge any persona chosen via persona.html
+      try {
+        var sp = JSON.parse(localStorage.getItem('tripmind_persona') || 'null');
+        if (sp && sp.id) profile = Object.assign({}, profile, { personaId: sp.id });
+      } catch (_) {}
+
+      // Show layout
+      var appEl = document.getElementById('app-section');
+      appEl.classList.remove('hidden');
+      appEl.style.display = '';
+
+      // Populate chrome
+      populateTopBar(profile);
+      populateSidebar(profile);
+
+      // Init tab modules
+      loadItinerary(profile);
+      initMap(profile);
+      initChat(profile);
+
+      // Wire sidebar nav
+      document.querySelectorAll('.snav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+      });
+    }
+
+    // ── Tab switching ────────────────────────────────────────────────────────
+    function switchTab(tabId) {
+      document.querySelectorAll('.snav-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+        b.setAttribute('aria-selected', b.dataset.tab === tabId ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(function (p) {
+        p.classList.toggle('hidden', p.id !== 'tab-' + tabId);
+      });
+      if (tabId === 'chat') scrollChatToBottom();
+      if (tabId === 'map')  refreshMap();
+    }
+
+    // ── Start Over ───────────────────────────────────────────────────────────
+    function startOver() {
+      if (!confirm('This will clear all your trip data and start fresh. Continue?')) return;
+      [
+        'tripmind_profile',
+        'tripmind_swipe_queue',
+        'tripmind_swipe_index',
+        'tripmind_accepted',
+        'tripmind_rejected',
+        'tripmind_selected_activities',
+        'tripmind_persona',
+        'tripmind_guide',
+        'tripmind_itinerary',
+        'tripmind_gems',
+        'tripmind_chat_history',
+        'tripmind_max_picks'
+      ].forEach(function (k) { localStorage.removeItem(k); });
+      window.location.href = 'index.html';
+    }
+
+    // ── Top bar ──────────────────────────────────────────────────────────────
+    function populateTopBar(profile) {
+      var persona = getPersona(profile.personaId);
+      document.getElementById('topbar-guide').innerHTML =
+        '<span class="topbar-guide-emoji">' + persona.emoji + '</span>' +
+        '<span class="topbar-guide-name">'  + persona.name  + '</span>' +
+        '<span class="topbar-guide-vibe">'  + persona.vibe  + '</span>';
+    }
+
+    // ── Sidebar ──────────────────────────────────────────────────────────────
+    function populateSidebar(profile) {
+      var persona    = getPersona(profile.personaId);
+      var styleLabel = (TRAVEL_STYLES || []).find(function (s) { return s.id === profile.travelStyle; });
+      styleLabel = styleLabel ? styleLabel.label : profile.travelStyle || '';
+
+      var dates = '';
+      if (profile.startDate && profile.endDate) {
+        dates = fmtShort(profile.startDate) + ' – ' + fmtShort(profile.endDate);
+        var days = profile.tripDays || profile.numDays;
+        if (days) dates += ' (' + days + ' day' + (days !== 1 ? 's' : '') + ')';
+      }
+      var travelers = profile.travelers
+        ? profile.travelers + (profile.travelers === 1 ? ' traveller' : ' travellers')
+        : '';
+
+      document.getElementById('sidebar-trip').innerHTML =
+        '<div class="sidebar-dest">📍 ' + (profile.destination || 'Austin, Texas') + '</div>' +
+        (dates     ? '<div class="sidebar-dates">📅 ' + dates     + '</div>' : '') +
+        (travelers ? '<div class="sidebar-dates">👥 ' + travelers + '</div>' : '') +
+        (styleLabel ? '<span class="sidebar-pill">' + styleLabel + '</span>' : '');
+
+      document.getElementById('sidebar-guide').innerHTML =
+        '<div class="sguide-emoji">' + persona.emoji + '</div>' +
+        '<div class="sguide-info">' +
+          '<div class="sguide-name">' + persona.name + '</div>' +
+          '<div class="sguide-vibe">' + persona.vibe + '</div>' +
+        '</div>';
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function fmtShort(d) {
+      try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+      catch (_) { return d; }
+    }
+  </script>
+
+</body>
+</html>

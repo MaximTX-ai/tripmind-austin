@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMind — Choose Your Austin Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Persona page layout ───────────────────────────────── */
+    .persona-page {
+      background: var(--navy);
+      color: var(--text-on-dark);
+      min-height: 100vh;
+    }
+
+    .persona-header {
+      padding: 1.25rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: rgba(15,23,42,.85);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .persona-header .container {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .persona-main {
+      padding: 3rem 1.5rem 5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .persona-headline {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .persona-headline h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: .6rem;
+    }
+    .persona-headline p {
+      font-size: .95rem;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Persona grid ──────────────────────────────────────── */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .pg-card {
+      background: var(--navy-light);
+      border: 2px solid rgba(255,255,255,.08);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      cursor: default;
+    }
+    .pg-card:hover {
+      border-color: rgba(255,107,107,.35);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0,0,0,.25);
+    }
+    .pg-card.selected {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255,107,107,.25), 0 8px 28px rgba(0,0,0,.2);
+    }
+
+    .pg-emoji {
+      font-size: 2.5rem;
+      margin-bottom: .9rem;
+      line-height: 1;
+    }
+    .pg-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: .3rem;
+    }
+    .pg-vibe {
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--coral);
+      margin-bottom: .85rem;
+    }
+    .pg-quote {
+      font-size: .88rem;
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.55;
+      flex: 1;
+      margin-bottom: 1.4rem;
+      padding-left: .75rem;
+      border-left: 2px solid rgba(255,255,255,.1);
+    }
+
+    .pg-choose-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      width: 100%;
+      padding: .7rem 1rem;
+      background: rgba(255,107,107,.12);
+      color: var(--coral);
+      border: 1.5px solid rgba(255,107,107,.3);
+      border-radius: var(--radius-lg);
+      font-size: .88rem;
+      font-weight: 700;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .pg-choose-btn:hover {
+      background: var(--coral);
+      color: var(--white);
+      border-color: var(--coral);
+    }
+    .pg-choose-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    /* ── Flavor note ───────────────────────────────────────── */
+    .flavor-note {
+      text-align: center;
+      font-size: .85rem;
+      color: var(--navy-muted);
+      padding: 1rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Loading overlay ───────────────────────────────────── */
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15,23,42,.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+    .loading-overlay.hidden { display: none; }
+
+    .overlay-spinner {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.12);
+      border-top-color: var(--coral);
+      animation: spin .75s linear infinite;
+    }
+    .overlay-persona-emoji {
+      font-size: 2.75rem;
+      margin-bottom: -.5rem;
+    }
+    .overlay-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .overlay-sub {
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Persona card avatar ───────────────────────────────── */
+    .pg-avatar {
+      width: 90px; height: 90px;
+      border-radius: 50%; object-fit: cover; object-position: center top;
+      display: block; margin: 0 auto 12px;
+      border: 3px solid #334155;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      transition: border-color .2s;
+    }
+    .pg-card.selected .pg-avatar { border-color: #ff6b6b; }
+
+    /* ── Bounce animation (used on overlay avatar) ─────────── */
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-8px) scale(1.05); }
+    }
+    .overlay-persona-emoji { animation: avatarBounce 0.6s ease infinite; }
+    .overlay-avatar-img {
+      width: 90px; height: 90px;
+      border-radius: 50%; object-fit: cover; object-position: center top; display: block;
+      border: 3px solid rgba(255,107,107,0.6);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      animation: avatarBounce 0.6s ease infinite;
+    }
+
+    /* ── Error toast ───────────────────────────────────────── */
+    .error-toast {
+      position: fixed;
+      bottom: 2rem; left: 50%; transform: translateX(-50%);
+      background: #3b1212;
+      border: 1px solid rgba(255,107,107,.4);
+      color: var(--coral);
+      padding: .75rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-size: .88rem;
+      font-weight: 500;
+      z-index: 9998;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+      animation: slide-up .25s ease;
+    }
+    @keyframes slide-up { from { opacity:0; transform: translateX(-50%) translateY(8px); } }
+
+    @media (max-width: 600px) {
+      .persona-main { padding: 2rem 1rem 4rem; }
+      .persona-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="persona-page">
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden" aria-live="polite" aria-label="Loading">
+    <div class="overlay-persona-emoji" id="overlay-emoji"></div>
+    <div class="overlay-spinner"></div>
+    <div class="overlay-text" id="overlay-text">Meeting your guide…</div>
+    <div class="overlay-sub">One moment while we set the vibe</div>
+  </div>
+
+  <!-- Header -->
+  <header class="persona-header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-icon">✈</span>
+        TripMind
+      </div>
+      <a href="index.html" style="font-size:.82rem;color:var(--text-muted);text-decoration:none;">← Back</a>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="persona-main">
+
+    <div class="persona-headline">
+      <h1>Choose your Austin guide</h1>
+      <p>Your guide's personality will shape every recommendation and message tone</p>
+    </div>
+
+    <!-- Persona cards — rendered by JS -->
+    <div class="persona-grid" id="persona-grid"></div>
+
+    <!-- Flavor note -->
+    <p class="flavor-note">
+      💡 Willie Nelson and Matthew McConaughey are great starting points if you're unsure.
+    </p>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="api.js"></script>
+  <script>
+    (function () {
+      // Guard: must have an API key to reach this page
+      if (!localStorage.getItem('tripmind_api_key')) {
+        window.location.href = 'index.html';
+        return;
+      }
+      // Guard: must have a profile (completed onboarding) to reach this page
+      if (!localStorage.getItem('tripmind_profile')) {
+        window.location.href = 'app.html';
+        return;
+      }
+      // Guard: must have selected activities before choosing a persona
+      if (!localStorage.getItem('tripmind_selected_activities')) {
+        window.location.href = 'selection.html';
+        return;
+      }
+
+      // ── Debug: dump localStorage state ────────────────────
+      console.log('[persona.html] tripmind_profile:', localStorage.getItem('tripmind_profile'));
+      console.log('[persona.html] tripmind_accepted:', localStorage.getItem('tripmind_accepted'));
+      console.log('[persona.html] tripmind_selected_activities:', localStorage.getItem('tripmind_selected_activities'));
+      console.log('[persona.html] PERSONAS available:', typeof PERSONAS !== 'undefined' ? PERSONAS.length + ' personas' : 'UNDEFINED — data.js failed to load');
+
+      var selectedPersonaId = null;
+      var allBtns = [];
+
+      // ── Avatar error fallback — swap src to inline SVG data URI ──
+      var _pgAvatarBg = { willie:'#b6e3f4', mcconaughey:'#c0aede', linklater:'#d1f4d1', rogan:'#ffd5dc', manning:'#ffe4b5' };
+      function pgAvatarErr(img, id, emoji) {
+        img.onerror = null;
+        var bg = _pgAvatarBg[id] || '#1e293b';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 100 100">' +
+          '<circle cx="50" cy="50" r="50" fill="' + bg + '"/>' +
+          '<text x="50" y="64" text-anchor="middle" font-size="48">' + emoji + '</text>' +
+          '</svg>';
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      // ── Render cards ───────────────────────────────────────
+      function renderGrid() {
+        var grid = document.getElementById('persona-grid');
+        grid.innerHTML = PERSONAS.map(function (p) {
+          var avatarEl = p.avatar
+            ? '<img class="pg-avatar" id="pgav-' + p.id + '" src="' + p.avatar + '" alt="' + p.emoji + '" width="90" height="90" crossorigin="anonymous" loading="lazy" onerror="pgAvatarErr(this,\'' + p.id + '\',\'' + p.emoji + '\')">'
+            : '<div class="pg-emoji">' + p.emoji + '</div>';
+          return [
+            '<div class="pg-card" id="card-' + p.id + '" data-id="' + p.id + '">',
+            '  ' + avatarEl,
+            '  <div class="pg-name">' + p.name + '</div>',
+            '  <div class="pg-vibe">' + p.vibe + '</div>',
+            '  <p class="pg-quote">&ldquo;' + escHtml(p.description) + '&rdquo;</p>',
+            '  <button class="pg-choose-btn" id="btn-' + p.id + '" data-id="' + p.id + '">',
+            '    Choose ' + p.name.split(' ')[0],
+            '    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+            '  </button>',
+            '</div>'
+          ].join('\n');
+        }).join('\n');
+
+        // Bind buttons
+        document.querySelectorAll('.pg-choose-btn').forEach(function (btn) {
+          allBtns.push(btn);
+          btn.addEventListener('click', function () {
+            choosPersona(btn.dataset.id);
+          });
+        });
+      }
+
+      // ── Select + API call ──────────────────────────────────
+      async function choosPersona(id) {
+        var persona = PERSONAS.find(function (p) { return p.id === id; });
+        if (!persona) return;
+
+        selectedPersonaId = id;
+
+        // Highlight selected card
+        document.querySelectorAll('.pg-card').forEach(function (c) {
+          c.classList.toggle('selected', c.dataset.id === id);
+        });
+
+        // Show loading overlay with bouncing avatar
+        var overlayEl = document.getElementById('overlay-emoji');
+        if (persona.avatar) {
+          overlayEl.innerHTML = '<img class="overlay-avatar-img" src="' + persona.avatar + '" alt="' + persona.emoji + '" width="90" height="90" crossorigin="anonymous" onerror="pgAvatarErr(this,\'' + persona.id + '\',\'' + persona.emoji + '\')">';
+        } else {
+          overlayEl.textContent = persona.emoji;
+        }
+        document.getElementById('overlay-text').textContent  = 'Meeting ' + persona.name + '…';
+        document.getElementById('loading-overlay').classList.remove('hidden');
+
+        // Disable all buttons
+        allBtns.forEach(function (b) { b.disabled = true; });
+
+        try {
+          var systemPrompt = 'You are a travel AI for Austin, Texas. Respond only in JSON. No explanation.';
+          var userMessage  =
+            'Given the guide persona: ' + persona.name +
+            ' with tone: ' + persona.tone +
+            ', return JSON: { "localName": string (use exactly the persona name), "greeting": string (one short in-character welcome to Austin, max 20 words, matching the tone perfectly) }';
+
+          var raw = await callClaude(systemPrompt, userMessage, 250);
+
+          // Parse JSON — strip any accidental fences
+          var guideData;
+          try {
+            guideData = JSON.parse(raw);
+          } catch (_) {
+            var match = raw.match(/\{[\s\S]*\}/);
+            guideData = match ? JSON.parse(match[0]) : { localName: persona.name, greeting: persona.description };
+          }
+
+          // Save both persona and guide data
+          localStorage.setItem('tripmind_persona', JSON.stringify(persona));
+          localStorage.setItem('tripmind_guide',   JSON.stringify(guideData));
+
+          // Redirect
+          window.location.href = 'app.html';
+
+        } catch (err) {
+          // Hide overlay, re-enable buttons, show error
+          document.getElementById('loading-overlay').classList.add('hidden');
+          allBtns.forEach(function (b) { b.disabled = false; });
+          showErrorToast(err.message || 'Something went wrong. Please try again.');
+        }
+      }
+
+      // ── Toast ──────────────────────────────────────────────
+      function showErrorToast(msg) {
+        var existing = document.querySelector('.error-toast');
+        if (existing) existing.remove();
+        var toast = document.createElement('div');
+        toast.className = 'error-toast';
+        toast.textContent = '⚠ ' + msg;
+        document.body.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 5000);
+      }
+
+      function escHtml(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      // Boot
+      try {
+        renderGrid();
+        console.log('[persona.html] renderGrid() completed — cards in DOM:', document.querySelectorAll('.pg-card').length);
+      } catch (err) {
+        console.error('[persona.html] renderGrid() threw:', err);
+      }
+
+      // Pre-select previously saved persona if returning
+      var saved = localStorage.getItem('tripmind_persona');
+      if (saved) {
+        try {
+          var prev = JSON.parse(saved);
+          if (prev && prev.id) {
+            var card = document.getElementById('card-' + prev.id);
+            if (card) card.classList.add('selected');
+            selectedPersonaId = prev.id;
+          }
+        } catch (_) {}
+      }
+    })();
+  </script>
+
+</body>
+</html>

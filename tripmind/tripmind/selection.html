@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMind — Your Top Picks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #f5f0e8;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 16px 24px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .logo span { color: #ff6b6b; }
+
+    .back-link {
+      font-size: 13px;
+      color: #64748b;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .back-link:hover { color: #94a3b8; }
+
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .counter-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .counter-text span { color: #f5f0e8; }
+
+    .counter-bar-wrap {
+      width: 160px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .counter-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: #ff6b6b;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0;
+    }
+
+    .status-ok { color: #22c55e; }
+    .status-over { color: #ef4444; }
+    .status-under { color: #94a3b8; }
+
+    .page-title {
+      padding: 24px 24px 8px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #f5f0e8;
+    }
+
+    .page-subtitle {
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .section-label {
+      padding: 8px 24px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .activities-grid {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 120px;
+    }
+
+    .activity-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+
+    .activity-card.selected {
+      border-color: #ff6b6b;
+      background: #1e293b;
+    }
+
+    .activity-card.auto-added {
+      border-color: #334155;
+      opacity: 0.8;
+    }
+
+    .activity-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .activity-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f5f0e8;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .activity-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .activity-cat {
+      font-size: 11px;
+      color: #ff6b6b;
+      font-weight: 600;
+    }
+
+    .activity-price {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .activity-rating {
+      font-size: 11px;
+      color: #fbbf24;
+    }
+
+    .activity-desc {
+      font-size: 12px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .check-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      color: transparent;
+    }
+
+    .activity-card.selected .check-badge {
+      background: #ff6b6b;
+      border-color: #ff6b6b;
+      color: white;
+    }
+
+    .auto-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 9px;
+      background: #334155;
+      color: #64748b;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-build {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 4px 20px rgba(255,107,107,0.3);
+    }
+
+    .btn-build:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-build:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255,107,107,0.4);
+    }
+
+    .bottom-note {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-row">
+    <div class="logo">Trip<span>Mind</span></div>
+    <a class="back-link" href="swipe.html">← Keep swiping</a>
+  </div>
+  <div class="counter-row">
+    <div class="counter-text">
+      Selected: <span id="selectedCount">0</span> / <span id="maxCount">0</span>
+    </div>
+    <div class="counter-bar-wrap">
+      <div class="counter-bar-fill" id="counterBar" style="width:0%"></div>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+</div>
+
+<div class="page-title">Your Top Picks</div>
+<div class="page-subtitle" id="pageSubtitle"></div>
+
+<div class="section-label" id="savedLabel"></div>
+<div class="activities-grid" id="activitiesGrid"></div>
+
+<div class="bottom-bar">
+  <button class="btn-build" id="btnBuild" onclick="buildTrip()" disabled>
+    Build My Austin Trip 🚀
+  </button>
+  <div class="bottom-note">
+    Your guide will organize these into a perfect day-by-day schedule
+  </div>
+</div>
+
+<script src="austin_data.js"></script>
+<script>
+  // Guard: must have swiped before selecting
+  if (!localStorage.getItem('tripmind_accepted')) {
+    window.location.href = 'swipe.html';
+  }
+
+  let maxPicks = 10;
+  let selected = new Set();
+  let activities = [];
+
+  function init() {
+    const profile = JSON.parse(
+      localStorage.getItem('tripmind_profile') || '{}'
+    );
+    const tripDays = profile.tripDays || 3;
+
+    if (tripDays <= 2) maxPicks = 6;
+    else if (tripDays <= 4) maxPicks = 10;
+    else if (tripDays <= 7) maxPicks = 14;
+    else maxPicks = 18;
+
+    localStorage.setItem('tripmind_max_picks', maxPicks);
+    document.getElementById('maxCount').textContent = maxPicks;
+    document.getElementById('pageSubtitle').textContent =
+      `You have a ${tripDays}-day trip. Pick your top ${maxPicks} ` +
+      `must-dos and we'll build the rest around them.`;
+
+    const acceptedIds = JSON.parse(
+      localStorage.getItem('tripmind_accepted') || '[]'
+    );
+
+    let acceptedActivities = acceptedIds
+      .map(id => AUSTIN_ACTIVITIES.find(a => a.id === id))
+      .filter(Boolean);
+
+    let autoAdded = [];
+    if (acceptedActivities.length < maxPicks) {
+      const rejectedIds = new Set(
+        JSON.parse(localStorage.getItem('tripmind_rejected') || '[]')
+      );
+      const acceptedSet = new Set(acceptedIds);
+      const topRated = [...AUSTIN_ACTIVITIES]
+        .filter(a => !acceptedSet.has(a.id) && !rejectedIds.has(a.id))
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, maxPicks - acceptedActivities.length);
+      autoAdded = topRated;
+    }
+
+    activities = [...acceptedActivities, ...autoAdded];
+
+    const savedLabel = document.getElementById('savedLabel');
+    savedLabel.textContent = acceptedActivities.length > 0
+      ? `❤️ You saved ${acceptedActivities.length} place${acceptedActivities.length !== 1 ? 's' : ''}`
+      : '✨ Top rated Austin picks for you';
+
+    if (autoAdded.length > 0) {
+      savedLabel.textContent +=
+        ` · ${autoAdded.length} top-rated added to fill your schedule`;
+    }
+
+    activities.slice(0, maxPicks).forEach(a => selected.add(a.id));
+
+    renderGrid();
+    updateCounter();
+  }
+
+  const photoCache = {};
+
+  async function getLocationPhoto(activity) {
+    if (photoCache[activity.id]) return photoCache[activity.id];
+    try {
+      const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/'
+        + encodeURIComponent(activity.name);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.thumbnail && data.thumbnail.source) {
+        photoCache[activity.id] = data.thumbnail.source;
+        return data.thumbnail.source;
+      }
+      throw new Error('no thumbnail');
+    } catch {
+      const fb = getFallbackPhoto(activity);
+      photoCache[activity.id] = fb;
+      return fb;
+    }
+  }
+
+  function getFallbackPhoto(activity) {
+    const fallbacks = {
+      'Landmarks & Sights': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Texas_State_Capitol_from_Congress_Ave.jpg/640px-Texas_State_Capitol_from_Congress_Ave.jpg',
+      'Restaurants & Food': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Franklin_Barbecue_austin.jpg/640px-Franklin_Barbecue_austin.jpg',
+      'Music & Nightlife': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Sixth_Street_Austin_Texas.jpg/640px-Sixth_Street_Austin_Texas.jpg',
+      'Nature & Outdoors': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Barton_Springs_Pool.jpg/640px-Barton_Springs_Pool.jpg',
+      'Museums & History': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Bullock_Texas_State_History_Museum.jpg/640px-Bullock_Texas_State_History_Museum.jpg',
+      'Sports & Active': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Circuit_of_the_Americas_2012.jpg/640px-Circuit_of_the_Americas_2012.jpg',
+      'Hidden & Local': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/South_Congress_Austin.jpg/640px-South_Congress_Austin.jpg'
+    };
+    return fallbacks[activity.category]
+      || 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Texas_State_Capitol_from_Congress_Ave.jpg/640px-Texas_State_Capitol_from_Congress_Ave.jpg';
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('activitiesGrid');
+    grid.innerHTML = '';
+
+    const acceptedIds = new Set(
+      JSON.parse(localStorage.getItem('tripmind_accepted') || '[]')
+    );
+
+    activities.forEach(activity => {
+      const isSelected = selected.has(activity.id);
+      const isAuto = !acceptedIds.has(activity.id);
+      const card = document.createElement('div');
+      card.className =
+        `activity-card${isSelected ? ' selected' : ''}` +
+        `${isAuto ? ' auto-added' : ''}`;
+      card.id = `card-${activity.id}`;
+      card.onclick = () => toggleActivity(activity.id);
+
+      card.innerHTML = `
+        <img class="activity-img" id="thumb-${activity.id}"
+             alt="${activity.name}" style="background:#1e293b">
+        <div class="activity-info">
+          <div class="activity-name">${activity.name}</div>
+          <div class="activity-meta">
+            <span class="activity-cat">
+              ${getCategoryEmoji(activity.category)} ${activity.category}
+            </span>
+            <span class="activity-price">${activity.priceRange}</span>
+          </div>
+          <div class="activity-rating">★ ${activity.rating}</div>
+          <div class="activity-desc">${activity.shortDescription}</div>
+        </div>
+        <div class="check-badge">✓</div>
+        ${isAuto ? '<div class="auto-badge">Suggested</div>' : ''}
+      `;
+
+      grid.appendChild(card);
+
+      getLocationPhoto(activity).then(url => {
+        const img = document.getElementById(`thumb-${activity.id}`);
+        if (img) {
+          img.src = url;
+          img.onerror = () => { img.src = getFallbackPhoto(activity); };
+        }
+      });
+    });
+  }
+
+  function toggleActivity(id) {
+    if (selected.has(id)) {
+      selected.delete(id);
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.remove('selected');
+    } else {
+      if (selected.size >= maxPicks) return;
+      selected.add(id);
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.add('selected');
+    }
+    updateCounter();
+  }
+
+  function updateCounter() {
+    const count = selected.size;
+    const pct = maxPicks > 0 ? (count / maxPicks) * 100 : 0;
+
+    document.getElementById('selectedCount').textContent = count;
+    document.getElementById('counterBar').style.width =
+      Math.min(pct, 100) + '%';
+
+    const bar = document.getElementById('counterBar');
+    const msg = document.getElementById('statusMsg');
+    const btn = document.getElementById('btnBuild');
+
+    if (count === maxPicks) {
+      bar.style.background = '#22c55e';
+      msg.textContent = 'Perfect! ✓';
+      msg.className = 'status-msg status-ok';
+      btn.disabled = false;
+    } else if (count > maxPicks) {
+      bar.style.background = '#ef4444';
+      msg.textContent = `Deselect ${count - maxPicks}`;
+      msg.className = 'status-msg status-over';
+      btn.disabled = true;
+    } else {
+      bar.style.background = '#ff6b6b';
+      msg.textContent = `Pick ${maxPicks - count} more`;
+      msg.className = 'status-msg status-under';
+      btn.disabled = count === 0;
+    }
+  }
+
+  function getCategoryEmoji(cat) {
+    const map = {
+      'Landmarks & Sights': '📍',
+      'Restaurants & Food': '🍽️',
+      'Music & Nightlife': '🎵',
+      'Nature & Outdoors': '🌿',
+      'Museums & History': '🏛️',
+      'Sports & Active': '🏃',
+      'Hidden & Local': '🤫'
+    };
+    return map[cat] || '📌';
+  }
+
+  function buildTrip() {
+    const selectedActivities = activities.filter(a => selected.has(a.id));
+    localStorage.setItem(
+      'tripmind_selected_activities',
+      JSON.stringify(selectedActivities)
+    );
+    window.location.href = 'persona.html';
+  }
+
+  init();
+</script>
+</body>
+</html>

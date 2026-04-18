@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripMind — Discover Austin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #f5f0e8;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: #0f172a;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f5f0e8;
+    }
+
+    .logo span { color: #ff6b6b; }
+
+    .progress-text {
+      font-size: 14px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: #1e293b;
+    }
+
+    .progress-bar-fill {
+      height: 3px;
+      background: #ff6b6b;
+      transition: width 0.3s ease;
+    }
+
+    .card-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+    }
+
+    .card-stack {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      height: 70vh;
+      max-height: 560px;
+    }
+
+    .card {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.1s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .card:nth-child(2) {
+      transform: scale(0.95) translateY(10px);
+      z-index: 1;
+    }
+
+    .card:nth-child(3) {
+      transform: scale(0.90) translateY(20px);
+      z-index: 0;
+    }
+
+    .card:first-child { z-index: 2; }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    .card-front {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .card-back {
+      background: #1e293b;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .card-back.visible {
+      display: flex;
+    }
+
+    .card-front.hidden {
+      display: none;
+    }
+
+    .card-img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-gradient {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 65%;
+      background: linear-gradient(transparent, rgba(0,0,0,0.95));
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+    }
+
+    .card-category {
+      display: inline-block;
+      background: rgba(255,107,107,0.9);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: white;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .card-rating .stars { color: #fbbf24; font-size: 14px; }
+    .card-rating .score { color: white; font-weight: 700; font-size: 14px; }
+    .card-rating .count { color: #94a3b8; font-size: 12px; }
+
+    .card-review {
+      font-size: 13px;
+      color: #e2e8f0;
+      font-style: italic;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .swipe-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .swipe-hint .arrow {
+      animation: bounce 1.5s infinite;
+      display: inline-block;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    .card-back-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card-back-content {
+      padding: 20px;
+      flex: 1;
+    }
+
+    .card-back-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #f5f0e8;
+      margin-bottom: 4px;
+    }
+
+    .card-back-category {
+      font-size: 12px;
+      color: #ff6b6b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .card-back-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .card-back-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .detail-item {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .detail-label {
+      font-size: 10px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 13px;
+      color: #f5f0e8;
+      font-weight: 600;
+    }
+
+    .card-back-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .card-back-link {
+      display: block;
+      text-align: center;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #ff6b6b;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .swipe-up-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      padding-bottom: 8px;
+    }
+
+    .swipe-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.1s;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .overlay-accept {
+      background: rgba(34,197,94,0.4);
+      border: 4px solid #22c55e;
+    }
+
+    .overlay-reject {
+      background: rgba(239,68,68,0.4);
+      border: 4px solid #ef4444;
+    }
+
+    .overlay-badge {
+      font-size: 64px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      transform: rotate(-15deg);
+    }
+
+    .overlay-accept .overlay-badge { transform: rotate(-15deg); }
+    .overlay-reject .overlay-badge { transform: rotate(15deg); }
+
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+      padding: 20px 24px;
+      background: #0f172a;
+    }
+
+    .btn-action {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .btn-reject {
+      background: #1e293b;
+      border: 2px solid #ef4444;
+      color: #ef4444;
+    }
+
+    .btn-accept {
+      background: #1e293b;
+      border: 2px solid #22c55e;
+      color: #22c55e;
+      width: 72px;
+      height: 72px;
+      font-size: 32px;
+    }
+
+    .btn-action:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+
+    .btn-action:active { transform: scale(0.95); }
+
+    .accepted-count {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .accepted-count span { color: #22c55e; }
+
+    .done-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .done-screen.visible { display: flex; }
+
+    .done-emoji { font-size: 64px; margin-bottom: 20px; }
+
+    .done-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f5f0e8;
+      margin-bottom: 12px;
+    }
+
+    .done-subtitle {
+      font-size: 16px;
+      color: #94a3b8;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .btn-next {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(255,107,107,0.4);
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255,107,107,0.5);
+    }
+
+    .flying-off {
+      transition: transform 0.4s ease, opacity 0.4s ease !important;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">Trip<span>Mind</span></div>
+  <div class="progress-text" id="progressText">0 / 0 explored</div>
+  <div class="accepted-count">
+    Saved: <span id="acceptedCount">0</span>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+</div>
+
+<div class="card-area" id="cardArea">
+  <div class="card-stack" id="cardStack"></div>
+  <div class="done-screen" id="doneScreen">
+    <div class="done-emoji">🎉</div>
+    <div class="done-title">You've seen it all!</div>
+    <div class="done-subtitle" id="doneSubtitle"></div>
+    <button class="btn-next" onclick="goToSelection()">
+      Pick My Favorites →
+    </button>
+  </div>
+</div>
+
+<div class="action-buttons" id="actionButtons">
+  <button class="btn-action btn-reject" onclick="swipeLeft()">✕</button>
+  <button class="btn-action btn-accept" onclick="swipeRight()">♡</button>
+</div>
+
+<script src="austin_data.js"></script>
+<script>
+  // Guard: must complete onboarding before swiping
+  if (!localStorage.getItem('tripmind_profile')) {
+    window.location.href = 'app.html';
+  }
+
+  let queue = [];
+  let currentIndex = 0;
+  let accepted = [];
+  let rejected = [];
+  let isDragging = false;
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let isShowingBack = false;
+  let dragStartTime = 0;
+
+  function init() {
+    const profile = JSON.parse(localStorage.getItem('tripmind_profile') || '{}');
+    const interests = profile.interests || [];
+
+    const categoryMap = {
+      'Music & Nightlife': 'Music & Nightlife',
+      'Nature & Outdoors': 'Nature & Outdoors',
+      'Food & Drinks': 'Restaurants & Food',
+      'History & Museums': 'Museums & History',
+      'Sports & Active': 'Sports & Active',
+      'Art & Culture': 'Hidden & Local',
+      'Hidden Local Spots': 'Hidden & Local'
+    };
+
+    const MUST_SEE_IDS = ['franklins-bbq', 'barton-springs', 'sixth-street'];
+    const TARGET = 15;
+    const selected = new Set();
+
+    // Step 1 — Must-sees always included
+    MUST_SEE_IDS.forEach(id => {
+      const a = AUSTIN_ACTIVITIES.find(x => x.id === id);
+      if (a) selected.add(a);
+    });
+
+    // Step 2 — Top 2 per matched interest category
+    const selectedCategories = new Set(
+      interests.map(i => categoryMap[i]).filter(Boolean)
+    );
+
+    const categoriesToUse = selectedCategories.size > 0
+      ? selectedCategories
+      : new Set(Object.values(categoryMap));
+
+    categoriesToUse.forEach(cat => {
+      const top2 = AUSTIN_ACTIVITIES
+        .filter(a => a.category === cat && !MUST_SEE_IDS.includes(a.id))
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 2);
+      top2.forEach(a => selected.add(a));
+    });
+
+    // Step 3 — Fill remaining slots with highest-rated from other categories
+    if (selected.size < TARGET) {
+      const selectedIds = new Set([...selected].map(a => a.id));
+      const fillers = AUSTIN_ACTIVITIES
+        .filter(a => !selectedIds.has(a.id))
+        .sort((a, b) => b.rating - a.rating);
+      for (const a of fillers) {
+        if (selected.size >= TARGET) break;
+        selected.add(a);
+      }
+    }
+
+    // Step 4 — Shuffle and cap at 15
+    queue = window.shuffleActivities([...selected]).slice(0, TARGET);
+
+    const saved = JSON.parse(localStorage.getItem('tripmind_swipe_queue') || 'null');
+    if (saved && saved.length > 0) {
+      queue = saved;
+      currentIndex = parseInt(localStorage.getItem('tripmind_swipe_index') || '0');
+    } else {
+      localStorage.setItem('tripmind_swipe_queue', JSON.stringify(queue));
+      localStorage.setItem('tripmind_swipe_index', '0');
+    }
+
+    accepted = JSON.parse(localStorage.getItem('tripmind_accepted') || '[]');
+    rejected = JSON.parse(localStorage.getItem('tripmind_rejected') || '[]');
+
+    renderCards();
+    updateProgress();
+  }
+
+  function renderCards() {
+    const stack = document.getElementById('cardStack');
+    stack.innerHTML = '';
+
+    if (currentIndex >= queue.length) {
+      showDoneScreen();
+      return;
+    }
+
+    for (let i = 0; i < 3; i++) {
+      if (currentIndex + i >= queue.length) break;
+      const activity = queue[currentIndex + i];
+      const card = createCard(activity, i === 0);
+      stack.appendChild(card);
+    }
+
+    if (currentIndex < queue.length) {
+      attachDragHandlers(stack.firstChild, queue[currentIndex]);
+    }
+  }
+
+  const photoCache = {};
+
+  async function getLocationPhoto(activity) {
+    if (photoCache[activity.id]) return photoCache[activity.id];
+    try {
+      const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/'
+        + encodeURIComponent(activity.name);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.thumbnail && data.thumbnail.source) {
+        photoCache[activity.id] = data.thumbnail.source;
+        return data.thumbnail.source;
+      }
+      throw new Error('no thumbnail');
+    } catch {
+      const fb = getFallbackPhoto(activity);
+      photoCache[activity.id] = fb;
+      return fb;
+    }
+  }
+
+  function getFallbackPhoto(activity) {
+    const fallbacks = {
+      'Landmarks & Sights': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Texas_State_Capitol_from_Congress_Ave.jpg/640px-Texas_State_Capitol_from_Congress_Ave.jpg',
+      'Restaurants & Food': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Franklin_Barbecue_austin.jpg/640px-Franklin_Barbecue_austin.jpg',
+      'Music & Nightlife': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Sixth_Street_Austin_Texas.jpg/640px-Sixth_Street_Austin_Texas.jpg',
+      'Nature & Outdoors': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Barton_Springs_Pool.jpg/640px-Barton_Springs_Pool.jpg',
+      'Museums & History': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Bullock_Texas_State_History_Museum.jpg/640px-Bullock_Texas_State_History_Museum.jpg',
+      'Sports & Active': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Circuit_of_the_Americas_2012.jpg/640px-Circuit_of_the_Americas_2012.jpg',
+      'Hidden & Local': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/South_Congress_Austin.jpg/640px-South_Congress_Austin.jpg'
+    };
+    return fallbacks[activity.category]
+      || 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Texas_State_Capitol_from_Congress_Ave.jpg/640px-Texas_State_Capitol_from_Congress_Ave.jpg';
+  }
+
+  function createCard(activity, isTop) {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div class="card-front" id="front-${activity.id}">
+        <img class="card-img" id="img-front-${activity.id}" alt="${activity.name}"
+             style="background:#1e293b">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+          <div class="card-category">${getCategoryEmoji(activity.category)} ${activity.category}</div>
+          <div class="card-name">${activity.name}</div>
+          <div class="card-rating">
+            <span class="stars">★★★★★</span>
+            <span class="score">${activity.rating}</span>
+            <span class="count">${activity.reviewCount}</span>
+          </div>
+          <div class="card-review">"${activity.shortDescription}"</div>
+          <div class="swipe-hint">
+            <span class="arrow">↓</span>
+            <span>Swipe down to learn more</span>
+          </div>
+        </div>
+        <div class="swipe-overlay overlay-accept" id="overlay-accept-${activity.id}">
+          <div class="overlay-badge">LOVE IT</div>
+        </div>
+        <div class="swipe-overlay overlay-reject" id="overlay-reject-${activity.id}">
+          <div class="overlay-badge">SKIP</div>
+        </div>
+      </div>
+      <div class="card-back" id="back-${activity.id}">
+        <img class="card-back-img" id="img-back-${activity.id}" alt="${activity.name}"
+             style="background:#1e293b">
+        <div class="card-back-content">
+          <div class="card-back-name">${activity.name}</div>
+          <div class="card-back-category">${getCategoryEmoji(activity.category)} ${activity.subcategory}</div>
+          <div class="card-back-desc">${activity.fullDescription}</div>
+          <div class="card-back-details">
+            <div class="detail-item">
+              <div class="detail-label">💰 Price</div>
+              <div class="detail-value">${activity.priceRange}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">⏱ Duration</div>
+              <div class="detail-value">${activity.duration}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">🕐 Best Time</div>
+              <div class="detail-value">${activity.bestTime}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">📍 Area</div>
+              <div class="detail-value">Austin, TX</div>
+            </div>
+          </div>
+          <div class="card-back-tags">
+            ${activity.tags.map(t => `<span class="tag">#${t}</span>`).join('')}
+          </div>
+          <a class="card-back-link" href="${activity.bookingUrl}" target="_blank">
+            📍 View on Map & Book
+          </a>
+          <div class="swipe-up-hint">↑ Swipe up to go back</div>
+        </div>
+      </div>
+    `;
+
+    getLocationPhoto(activity).then(url => {
+      const frontImg = document.getElementById(`img-front-${activity.id}`);
+      const backImg = document.getElementById(`img-back-${activity.id}`);
+      if (frontImg) { frontImg.src = url; frontImg.onerror = () => { frontImg.src = getFallbackPhoto(activity); }; }
+      if (backImg)  { backImg.src  = url; backImg.onerror  = () => { backImg.src  = getFallbackPhoto(activity); }; }
+    });
+
+    return card;
+  }
+
+  function getCategoryEmoji(cat) {
+    const map = {
+      'Landmarks & Sights': '📍',
+      'Restaurants & Food': '🍽️',
+      'Music & Nightlife': '🎵',
+      'Nature & Outdoors': '🌿',
+      'Museums & History': '🏛️',
+      'Sports & Active': '🏃',
+      'Hidden & Local': '🤫'
+    };
+    return map[cat] || '📌';
+  }
+
+  function attachDragHandlers(card, activity) {
+    if (!card) return;
+
+    card.addEventListener('mousedown', dragStart);
+    card.addEventListener('touchstart', dragStart, { passive: true });
+    document.addEventListener('mousemove', dragMove);
+    document.addEventListener('touchmove', dragMove, { passive: false });
+    document.addEventListener('mouseup', dragEnd);
+    document.addEventListener('touchend', dragEnd);
+  }
+
+  function dragStart(e) {
+    isDragging = true;
+    dragStartTime = Date.now();
+    const point = e.touches ? e.touches[0] : e;
+    startX = point.clientX;
+    startY = point.clientY;
+    currentX = 0;
+    currentY = 0;
+  }
+
+  function dragMove(e) {
+    if (!isDragging) return;
+    if (e.cancelable) e.preventDefault();
+
+    const point = e.touches ? e.touches[0] : e;
+    currentX = point.clientX - startX;
+    currentY = point.clientY - startY;
+
+    const card = document.getElementById('cardStack').firstChild;
+    if (!card) return;
+
+    const activity = queue[currentIndex];
+
+    if (!isShowingBack) {
+      card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+
+      const acceptOverlay = document.getElementById(`overlay-accept-${activity.id}`);
+      const rejectOverlay = document.getElementById(`overlay-reject-${activity.id}`);
+
+      if (currentX > 30) {
+        if (acceptOverlay) acceptOverlay.style.opacity = Math.min(currentX / 100, 1);
+        if (rejectOverlay) rejectOverlay.style.opacity = 0;
+      } else if (currentX < -30) {
+        if (rejectOverlay) rejectOverlay.style.opacity = Math.min(-currentX / 100, 1);
+        if (acceptOverlay) acceptOverlay.style.opacity = 0;
+      } else {
+        if (acceptOverlay) acceptOverlay.style.opacity = 0;
+        if (rejectOverlay) rejectOverlay.style.opacity = 0;
+      }
+    }
+  }
+
+  function dragEnd(e) {
+    if (!isDragging) return;
+    isDragging = false;
+
+    const card = document.getElementById('cardStack').firstChild;
+    if (!card) return;
+
+    const activity = queue[currentIndex];
+    const elapsed = Date.now() - dragStartTime;
+    const isQuickTap = elapsed < 200 && Math.abs(currentX) < 10 && Math.abs(currentY) < 10;
+
+    if (isQuickTap) {
+      card.style.transform = '';
+      return;
+    }
+
+    if (!isShowingBack && Math.abs(currentY) > 60 && Math.abs(currentY) > Math.abs(currentX)) {
+      if (currentY > 0) {
+        showCardBack(card, activity);
+      } else {
+        hideCardBack(card, activity);
+      }
+      return;
+    }
+
+    if (!isShowingBack) {
+      if (currentX > 80) {
+        flyOff(card, 'right');
+      } else if (currentX < -80) {
+        flyOff(card, 'left');
+      } else {
+        card.style.transform = '';
+        const acceptOverlay = document.getElementById(`overlay-accept-${activity.id}`);
+        const rejectOverlay = document.getElementById(`overlay-reject-${activity.id}`);
+        if (acceptOverlay) acceptOverlay.style.opacity = 0;
+        if (rejectOverlay) rejectOverlay.style.opacity = 0;
+      }
+    } else {
+      if (currentY < -60) {
+        hideCardBack(card, activity);
+      }
+    }
+
+    currentX = 0;
+    currentY = 0;
+  }
+
+  function showCardBack(card, activity) {
+    isShowingBack = true;
+    const front = document.getElementById(`front-${activity.id}`);
+    const back = document.getElementById(`back-${activity.id}`);
+    if (front) front.classList.add('hidden');
+    if (back) back.classList.add('visible');
+    card.style.transform = '';
+  }
+
+  function hideCardBack(card, activity) {
+    isShowingBack = false;
+    const front = document.getElementById(`front-${activity.id}`);
+    const back = document.getElementById(`back-${activity.id}`);
+    if (front) front.classList.remove('hidden');
+    if (back) back.classList.remove('visible');
+    card.style.transform = '';
+  }
+
+  function flyOff(card, direction) {
+    const activity = queue[currentIndex];
+    card.classList.add('flying-off');
+    card.style.transform = direction === 'right'
+      ? 'translateX(120vw) rotate(30deg)'
+      : 'translateX(-120vw) rotate(-30deg)';
+    card.style.opacity = '0';
+
+    if (direction === 'right') {
+      accepted.push(activity.id);
+      document.getElementById('acceptedCount').textContent = accepted.length;
+    } else {
+      rejected.push(activity.id);
+    }
+
+    localStorage.setItem('tripmind_accepted', JSON.stringify(accepted));
+    localStorage.setItem('tripmind_rejected', JSON.stringify(rejected));
+
+    currentIndex++;
+    isShowingBack = false;
+    localStorage.setItem('tripmind_swipe_index', currentIndex);
+
+    setTimeout(() => {
+      renderCards();
+      updateProgress();
+    }, 400);
+  }
+
+  function swipeRight() {
+    const card = document.getElementById('cardStack').firstChild;
+    if (!card) return;
+    const activity = queue[currentIndex];
+    const overlay = document.getElementById(`overlay-accept-${activity.id}`);
+    if (overlay) overlay.style.opacity = 1;
+    setTimeout(() => flyOff(card, 'right'), 100);
+  }
+
+  function swipeLeft() {
+    const card = document.getElementById('cardStack').firstChild;
+    if (!card) return;
+    const activity = queue[currentIndex];
+    const overlay = document.getElementById(`overlay-reject-${activity.id}`);
+    if (overlay) overlay.style.opacity = 1;
+    setTimeout(() => flyOff(card, 'left'), 100);
+  }
+
+  function updateProgress() {
+    const total = queue.length;
+    const done = currentIndex;
+    const pct = total > 0 ? (done / total) * 100 : 0;
+    document.getElementById('progressText').textContent = `${done} / ${total} explored`;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  function showDoneScreen() {
+    document.getElementById('cardStack').style.display = 'none';
+    document.getElementById('actionButtons').style.display = 'none';
+    document.getElementById('doneScreen').classList.add('visible');
+    document.getElementById('doneSubtitle').textContent =
+      `You saved ${accepted.length} places. Let's build your perfect Austin itinerary.`;
+  }
+
+  function goToSelection() {
+    window.location.href = 'selection.html';
+  }
+
+  init();
+</script>
+</body>
+</html>
